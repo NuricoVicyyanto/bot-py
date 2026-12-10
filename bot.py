@@ -200,7 +200,8 @@ async def help_command(interaction: discord.Interaction):
         "• /taskdone <nomor> - tandai tugas selesai\n"
         "• /taskdelete <nomor> - hapus tugas\n"
         "• /joke - dapatkan saran manajemen ringan\n"
-        "• /time - lihat waktu sekarang"
+        "• /time - lihat waktu sekarang\n"
+        "• /about - info singkat tentang bot"
     )
     await interaction.response.send_message(help_text)
 
@@ -219,6 +220,22 @@ async def joke(interaction: discord.Interaction):
 async def time_command(interaction: discord.Interaction):
     now = datetime.now().strftime("%H:%M:%S")
     await interaction.response.send_message(f"Sekarang pukul {now}")
+
+
+@bot.tree.command(name="about", description="Lihat info singkat tentang bot")
+async def about(interaction: discord.Interaction):
+    rows = get_tasks_from_db()
+    total = len(rows)
+    done = sum(1 for _, _, completed, _, _ in rows if completed)
+    ai_status = "aktif" if use_groq_ai else "nonaktif"
+    message = (
+        "Bot manajemen proyek untuk Discord.\n"
+        f"• Tugas tercatat: {total} (selesai: {done})\n"
+        f"• Integrasi AI: {ai_status}\n"
+        f"• Library: discord.py {discord.__version__}\n"
+        "Ketik /help untuk melihat semua perintah."
+    )
+    await interaction.response.send_message(message)
 
 
 @bot.tree.command(name="taskadd", description="Tambah tugas ke checklist")
