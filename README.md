@@ -18,6 +18,7 @@ Bot ini memakai slash command (`/`), bukan prefix `!`:
 | `/taskdone <nomor>` | Tandai tugas selesai |
 | `/taskupdate <nomor> [prioritas] [tanggal]` | Ubah prioritas atau deadline tugas |
 | `/taskdelete <nomor>` | Hapus tugas dari checklist |
+| `/taskclear` | Hapus semua tugas yang sudah selesai |
 | `/status` | Ringkasan status proyek |
 | `/joke` | Dapatkan saran manajemen ringan |
 | `/time` | Lihat waktu sekarang |

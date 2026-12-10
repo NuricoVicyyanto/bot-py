@@ -199,6 +199,7 @@ async def help_command(interaction: discord.Interaction):
         "• /tasklist - lihat daftar tugas\n"
         "• /taskdone <nomor> - tandai tugas selesai\n"
         "• /taskdelete <nomor> - hapus tugas\n"
+        "• /taskclear - hapus semua tugas yang sudah selesai\n"
         "• /joke - dapatkan saran manajemen ringan\n"
         "• /time - lihat waktu sekarang\n"
         "• /about - info singkat tentang bot"
@@ -297,6 +298,23 @@ async def task_delete(interaction: discord.Interaction, index: int):
     else:
         conn.close()
         await interaction.response.send_message("Nomor tugas tidak valid.")
+
+
+@bot.tree.command(name="taskclear", description="Hapus semua tugas yang sudah selesai")
+async def task_clear(interaction: discord.Interaction):
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("SELECT COUNT(*) FROM tasks WHERE done = 1")
+    count = cur.fetchone()[0]
+    if count == 0:
+        conn.close()
+        await interaction.response.send_message("Tidak ada tugas selesai yang bisa dihapus.")
+        return
+
+    cur.execute("DELETE FROM tasks WHERE done = 1")
+    conn.commit()
+    conn.close()
+    await interaction.response.send_message(f"{count} tugas selesai dihapus dari checklist.")
 
 
 @bot.tree.command(name="taskupdate", description="Perbarui prioritas atau deadline tugas")
