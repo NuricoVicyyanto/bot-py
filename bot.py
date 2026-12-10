@@ -359,13 +359,28 @@ async def status_summary(interaction: discord.Interaction):
     total = len(rows)
     done = sum(1 for _, _, completed, _, _ in rows if completed)
     pending = total - done
-    high_priority = sum(1 for _, _, completed, priority, _ in rows if not completed and priority.lower() == "high")
-    message = (
-        f"Ringkasan proyek:\n"
-        f"• Total tugas: {total}\n"
-        f"• Selesai: {done}\n"
-        f"• Belum selesai: {pending}\n"
-        f"• Prioritas tinggi belum selesai: {high_priority}"
+
+    pending_by_priority = {}
+    for _, _, completed, priority, _ in rows:
+        if completed:
+            continue
+        key = (priority or "medium").lower()
+        pending_by_priority[key] = pending_by_priority.get(key, 0) + 1
+
+    order = {"high": 0, "medium": 1, "low": 2}
+    priority_lines = [
+        f"• Prioritas {name} belum selesai: {count}"
+        for name, count in sorted(pending_by_priority.items(), key=lambda item: order.get(item[0], 3))
+    ]
+
+    message = "\n".join(
+        [
+            "Ringkasan proyek:",
+            f"• Total tugas: {total}",
+            f"• Selesai: {done}",
+            f"• Belum selesai: {pending}",
+            *priority_lines,
+        ]
     )
     await interaction.response.send_message(message)
 
